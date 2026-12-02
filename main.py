@@ -22,8 +22,6 @@ from astrbot.core.agent.message import TextPart
 from astrbot.core.agent.tool import ToolSet
 from astrbot.core.platform.message_session import MessageSession
 from astrbot.core.platform.message_type import MessageType
-from astrbot.core.star.session_llm_manager import SessionServiceManager
-from astrbot.core.star.session_plugin_manager import SessionPluginManager
 from astrbot.core.utils.astrbot_path import (
     get_astrbot_plugin_data_path,
 )
@@ -67,6 +65,7 @@ from .request_notification import (
 from .providers import provider_contracts, resolve_provider
 from .providers.base import VersionInfo
 from .runtime import DEFAULT_QQ_TOOL_DIALOGUE_PROMPT, QQRuntime, validate_config
+from .session_compat import llm_enabled, plugin_enabled
 from .storage import Storage
 from .temporary_session import TURN_KEY, TemporarySessions
 from .verification import (
@@ -2316,15 +2315,9 @@ class QQEnhancePlugin(Star):
         """
 
         config = self.context.get_config(umo=event.unified_msg_origin)
-        plugin_set = config.get("plugin_set", ["*"])
         if (
-            plugin_set != ["*"]
-            and PLUGIN_NAME not in plugin_set
-            or not await SessionPluginManager.is_plugin_enabled_for_session(
-                event.unified_msg_origin, PLUGIN_NAME
-            )
-            or not config.get("provider_settings", {}).get("enable", True)
-            or not await SessionServiceManager.should_process_llm_request(event)
+            not await plugin_enabled(self.context, event.unified_msg_origin, PLUGIN_NAME)
+            or not await llm_enabled(self.context, event)
         ):
             logger.info(
                 "QQ 平台通知未投递：目标会话未启用插件或 AI %s",
@@ -2368,8 +2361,8 @@ class QQEnhancePlugin(Star):
         if not notification and not restricted:
             return
         try:
-            if not await SessionPluginManager.is_plugin_enabled_for_session(
-                event.unified_msg_origin, PLUGIN_NAME
+            if not await plugin_enabled(
+                self.context, event.unified_msg_origin, PLUGIN_NAME
             ):
                 event.stop_event()
                 return

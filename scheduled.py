@@ -3,11 +3,32 @@ from __future__ import annotations
 from copy import copy
 from typing import Any
 
-from astrbot.core.cron.events import CronMessageEvent
 from astrbot.core.platform.astrbot_message import Group, MessageMember
 from astrbot.core.platform.message_type import MessageType
 
 from .errors import QQToolError
+
+try:
+    from astrbot.core.cron.events import CronMessageEvent
+except ModuleNotFoundError as exc:
+    if exc.name != "astrbot.core.cron.events":
+        raise
+    CronMessageEvent = None
+
+try:
+    from astrbot.core.platform.agent_wakeup_event import AgentWakeupEvent
+except ModuleNotFoundError as exc:
+    if exc.name != "astrbot.core.platform.agent_wakeup_event":
+        raise
+    AgentWakeupEvent = None
+
+
+def is_scheduled_event(event: Any) -> bool:
+    return (CronMessageEvent is not None and isinstance(event, CronMessageEvent)) or (
+        AgentWakeupEvent is not None
+        and isinstance(event, AgentWakeupEvent)
+        and event.source == "cron"
+    )
 
 
 def bind_scheduled_event(event: Any, context: Any, config: dict[str, Any]) -> Any:
@@ -17,8 +38,14 @@ def bind_scheduled_event(event: Any, context: Any, config: dict[str, Any]) -> An
     configured adapter or the only QQ adapter, and retain their cron history.
     The scheduler's caller role is preserved; a destination never grants it.
     """
-    if not isinstance(event, CronMessageEvent) or event.get_platform_name() != "cron":
+    if not is_scheduled_event(event):
         return event
+    if (
+        AgentWakeupEvent is not None
+        and isinstance(event, AgentWakeupEvent)
+        and not event.is_admin()
+    ):
+        raise QQToolError("permission_denied", "无法识别新版定时任务创建者的 QQ 号")
 
     configured_id = config["platform"]["platform_id"]
     platform_id = event.get_platform_id()

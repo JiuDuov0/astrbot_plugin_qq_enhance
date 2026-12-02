@@ -10,7 +10,8 @@ from typing import ClassVar
 from astrbot.api import logger
 from astrbot.api.event import AstrMessageEvent
 from astrbot.api.provider import ProviderRequest
-from astrbot.core.agent.message import dump_messages_with_checkpoints
+
+from .message_compat import dump_messages_with_checkpoints
 
 
 ARRIVAL_KEY = "_qq_enhance_debounce_arrival"

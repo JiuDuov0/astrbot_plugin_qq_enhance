@@ -1,8 +1,12 @@
-# ✨ QQ 能力增强
+# ✨ QQ 能力增强 Custom
 
 让 AstrBot 通过自然语言操作 QQ，也能读懂 QQ 特有的消息与互动。
 
+本项目是 [rytte/astrbot_plugin_qq_enhance](https://github.com/rytte/astrbot_plugin_qq_enhance) 的自定义版本，由 [JiuDuo](https://github.com/JiuDu0) 维护，当前版本为 **1.15.4-custom**。感谢原作者及上游项目贡献。
+
 `astrbot_plugin_qq_enhance` 面向 **AstrBot + OneBot v11（NapCat / SnowLuma）**，提供 **29 个模型工具、78 个操作**，覆盖消息发送、好友互动、群管理、文件处理与申请审批；同时能将表情、戳一戳、卡片和语音转写整理成模型可理解的内容。
+
+本版本适配 AstrBot 4.30.0 的会话管理、消息序列化和定时唤醒接口。完整功能仍需在实际 AstrBot 环境中验证；定时任务的权限限制见[已知问题](#known-issues)。
 
 [功能亮点](#features) · [快速开始](#quick-start) · [能力速览](#configuration) · [技术原理与配置](./docs/技术原理与配置.md#configuration) · [开发验证](./docs/技术原理与配置.md#development) · [更新日志](./CHANGELOG.md)
 
@@ -52,7 +56,7 @@
 >
 > **目标：让 QQBot 像人一样自然地参与 QQ 交流**
 >
-> 我希望 QQBot 更接近一个真正使用 QQ 的聊天伙伴：看懂表情、语音、图片和各种互动，理解引用与撤回，跟上连续的对话，也能自然地回复、分享、戳一戳。插件以拟人化交互为目标，让它既能理解聊天中发生了什么，也能用符合 QQ 使用习惯的方式参与其中。
+> 插件以拟人化交互为目标，让 QQBot 理解表情、语音、图片、引用与撤回等聊天内容，也能自然地回复、分享和戳一戳。
 >
 > 许多消息类型的识别与传递**依赖上游框架和协议端**。表情与卡片理解、语音识别、引用与撤回感知，以及组件防伪等功能，都需要上游提供相应的类型与必要信息，插件再据此补充语义、组织上下文，让模型理解消息内容及其在对话中的作用。
 >
@@ -102,10 +106,10 @@
 在 AstrBot WebUI 的插件管理中，使用以下仓库地址安装：
 
 ```text
-https://github.com/rytte/astrbot_plugin_qq_enhance
+https://github.com/JiuDu0/astrbot_plugin_qq_enhance
 ```
 
-也可以将完整的 `astrbot_plugin_qq_enhance` 仓库目录放入 AstrBot 的 `data/plugins/`，然后重载插件或重启 AstrBot。
+也可以将完整的 `astrbot_plugin_qq_enhance` 仓库目录放入 AstrBot 的 `data/plugins/`，然后重载插件或重启 AstrBot。此版本与上游使用相同的插件标识，请勿同时安装两份。
 
 初始化成功时，日志会出现：
 
@@ -129,7 +133,7 @@ QQ Enhance initialized
 
 ### 4. 查看运行状态
 
-在 AstrBot WebUI 的插件详情中打开 **“QQ 能力增强”**，可查看 OneBot 平台连接、登录账号、版本兼容性、有效配置摘要、启用能力、近期审计及待确认操作。能力列表区分配置开关与上游契约支持情况，并按平台实例列出支持状态，支持搜索和筛选。
+在 AstrBot WebUI 的插件详情中打开 **“QQ 能力增强 Custom”**，可查看 OneBot 平台连接、登录账号、版本兼容性、有效配置摘要、启用能力、近期审计及待确认操作。能力列表区分配置开关与上游契约支持情况，并按平台实例列出支持状态，支持搜索和筛选。
 
 <a id="configuration"></a>
 
@@ -263,15 +267,16 @@ QQ Enhance initialized
 
 > 详细说明见 [💠技术原理与配置](./docs/技术原理与配置.md)
 
+<a id="known-issues"></a>
+
 ## 📌 已知问题记录
 
-> 本节记录外部模型的兼容性问题，不代表本插件存在缺陷。
-
+* AstrBot 4.30 的定时唤醒事件不提供可验证的创建者 QQ 号。非 AstrBot 管理员的定时任务不能使用本插件的 QQ 工具，且工具可能直接被隐藏，不一定产生提示；普通聊天不受此限制。
 * Gemini 无法读取工具调用后追加的图片，可能因此重复调用图片、OCR 或 Python 工具；GPT 和 Grok 在相同流程下可以正常识别。
 
 ## 🤝 反馈与贡献
 
-遇到问题、发现 bug 或有改进建议，欢迎提交 **Issue**；想一起完善功能，也欢迎提交 **Pull Request**。
+本自定义版本的问题和改进建议，请提交至 [自定义版本仓库](https://github.com/JiuDu0/astrbot_plugin_qq_enhance) 的 **Issue** 或 **Pull Request**。上游项目参见 [rytte/astrbot_plugin_qq_enhance](https://github.com/rytte/astrbot_plugin_qq_enhance)。
 
 ## 📄 开源协议
 

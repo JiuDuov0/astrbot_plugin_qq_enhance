@@ -22,7 +22,6 @@ import aiohttp
 
 from astrbot.api import logger
 from astrbot.api.message_components import File
-from astrbot.core.cron.events import CronMessageEvent
 from astrbot.core.platform.message_type import MessageType
 from astrbot.core.utils.astrbot_path import (
     get_astrbot_plugin_data_path,
@@ -54,7 +53,7 @@ from .request_notification import (
     tool_session_user_id,
 )
 from .storage import Storage
-from .scheduled import bind_scheduled_event
+from .scheduled import bind_scheduled_event, is_scheduled_event
 from .verification import component_spoof_protection_enabled
 
 DEFAULT_QQ_TOOL_DIALOGUE_PROMPT = """【表情包解读规则】
@@ -727,17 +726,14 @@ class QQRuntime:
 
     def resolve_tool_event(self, event: Any) -> Any:
         """Resolve a scheduler's actual QQ adapter without mutating its event."""
-        if (
-            not isinstance(event, CronMessageEvent)
-            or event.get_platform_name() != "cron"
-        ):
+        if not is_scheduled_event(event):
             return event
         return bind_scheduled_event(event, self.context, self.config)
 
     async def prepare_tool_event(self, event: Any) -> Any:
         """Resolve and verify the QQ account used by scheduled tool calls."""
         event = self.resolve_tool_event(event)
-        if isinstance(event, CronMessageEvent) and not event.get_self_id():
+        if is_scheduled_event(event) and not event.get_self_id():
             await self.verify_platform(event)
             login = await self.call_action(
                 event, "get_login_info", {}, skip_contract=True
@@ -1640,7 +1636,7 @@ class QQRuntime:
         target_kind = spec.target_kind
         target_id = ""
         if (
-            isinstance(event, CronMessageEvent)
+            is_scheduled_event(event)
             and event.session.message_type == MessageType.OTHER_MESSAGE
         ):
             target = params.get("target", {})

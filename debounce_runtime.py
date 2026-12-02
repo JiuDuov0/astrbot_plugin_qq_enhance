@@ -7,11 +7,10 @@ from astrbot.api import logger
 from astrbot.api.event import AstrMessageEvent
 from astrbot.api.message_components import At, AtAll, Plain, Reply
 from astrbot.api.provider import ProviderRequest
-from astrbot.core.star.session_llm_manager import SessionServiceManager
-from astrbot.core.star.session_plugin_manager import SessionPluginManager
 from astrbot.core.utils.session_lock import session_lock_manager
 
 from .debounce import ARRIVAL_KEY
+from .session_compat import llm_enabled, plugin_enabled
 
 
 class ResumedMessageEvent(AstrMessageEvent):
@@ -154,12 +153,10 @@ class AstrBotDebounceRuntime:
         if not await self.request_allowed(event):
             return False
         cfg = self.context.get_config(umo=event.unified_msg_origin)
-        plugin_set = cfg.get("plugin_set", ["*"])
         return (
             self.config["enabled"]
-            and (plugin_set == ["*"] or "astrbot_plugin_qq_enhance" in plugin_set)
-            and await SessionPluginManager.is_plugin_enabled_for_session(
-                event.unified_msg_origin, "astrbot_plugin_qq_enhance"
+            and await plugin_enabled(
+                self.context, event.unified_msg_origin, "astrbot_plugin_qq_enhance"
             )
             and cfg.get("provider_settings", {}).get("enable", True)
             and cfg.get("provider_settings", {}).get("agent_runner_type", "local")
@@ -171,7 +168,7 @@ class AstrBotDebounceRuntime:
         )
 
     async def request_allowed(self, event):
-        return await SessionServiceManager.should_process_llm_request(event)
+        return await llm_enabled(self.context, event)
 
     async def persist(self, arrival):
         if not arrival.messages:

@@ -8,13 +8,14 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 
 from astrbot.api import logger
-from astrbot.core.agent.message import Message, TextPart, dump_messages_with_checkpoints
+from astrbot.core.agent.message import Message, TextPart
 from astrbot.core.platform.message_session import MessageSession
 from astrbot.core.platform.message_type import MessageType
-from astrbot.core.star.session_plugin_manager import SessionPluginManager
 from astrbot.core.utils.session_lock import session_lock_manager
 
 from .debounce import ARRIVAL_KEY, Arrival, ContextInput, batch_size, debounce_sender
+from .message_compat import dump_messages_with_checkpoints
+from .session_compat import plugin_enabled
 from .verification import (
     USER_VERIFICATION_TAG_PATTERN,
     USER_VERIFICATION_TAG_REMOVED,
@@ -608,10 +609,8 @@ class NoticeContext:
 
     async def _deliver_session(self, notice, umo, arrivals, source, *, respond=True):
         config = self.plugin.context.get_config(umo=umo)
-        plugin_set = config.get("plugin_set", ["*"])
         if (
-            plugin_set != ["*"]
-            and "astrbot_plugin_qq_enhance" not in plugin_set
+            not await plugin_enabled(self.plugin.context, umo, "astrbot_plugin_qq_enhance")
             or not config.get("provider_settings", {}).get("enable", True)
         ):
             return
@@ -622,10 +621,6 @@ class NoticeContext:
             and not arrival.replayed
             and not arrival.history_ready.is_set()
         )
-        if not await SessionPluginManager.is_plugin_enabled_for_session(
-            umo, "astrbot_plugin_qq_enhance"
-        ):
-            return
         cid = await self.plugin.context.conversation_manager.get_curr_conversation_id(
             umo
         )

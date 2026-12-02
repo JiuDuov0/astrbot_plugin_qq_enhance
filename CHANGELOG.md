@@ -1,5 +1,11 @@
 # 更新日志
 
+## 1.15.4-custom - 2026-12-02
+
+### 修复
+
+- **AstrBot 4.30 兼容性**：适配会话有效配置及新版定时唤醒事件，修复旧会话管理模块和定时事件模块移除导致的加载失败；无法确认创建者的非管理员新版定时任务将被拒绝。
+
 ## 1.15.4 - 2026-11-16
 
 ### 修复
@@ -123,7 +129,7 @@
 
 ## 历史版本
 
-以下列出版本号变更提交中的主要内容；完整改动可查看 [Git 提交历史](https://github.com/rytte/astrbot_plugin_qq_enhance/commits)。
+以下列出上游版本号变更提交中的主要内容；完整改动可查看 [上游 Git 提交历史](https://github.com/rytte/astrbot_plugin_qq_enhance/commits)。本自定义版本的改动可查看 [自定义版本提交历史](https://github.com/JiuDu0/astrbot_plugin_qq_enhance/commits)。
 
 | 版本 | 日期 | 主要内容 |
 | --- | --- | --- |
